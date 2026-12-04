@@ -2,6 +2,8 @@
 
 #include "map_movable.hpp"
 
+#include <cmath>
+
 using sea::Enemy;
 
 Enemy::Enemy(const Coord& top_left, const int width, const int height) 
@@ -31,4 +33,13 @@ void Enemy::process_vertical_static_collision(Rect* obj) noexcept {
 		top_left.y -= vspeed;
 		vspeed = 0;
 	}
+}
+
+void Enemy::process_platform_landing(Rect* support) noexcept {
+	const float next_x = get_x() + hspeed;
+	if (std::round(next_x + width) <= support->get_left()
+		|| std::round(next_x) >= support->get_right()) {
+		hspeed = -hspeed;
+	}
+	land_on(*support);
 }

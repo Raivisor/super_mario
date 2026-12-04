@@ -13,6 +13,7 @@ namespace sea {
 
 			Rect get_rect() const noexcept override;
 			Speed get_speed() const noexcept override;
+			Movable* platform_rider() noexcept override { return this; }
 
 			void process_horizontal_static_collision(Rect*) noexcept override;
 			void process_mario_collision(Collisionable*) noexcept override;

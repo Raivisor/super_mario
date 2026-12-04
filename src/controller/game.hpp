@@ -20,7 +20,12 @@ namespace sea {
 			std::vector<Rect*> static_objs;
 			std::vector<Collisionable*> collisionable_objs;
 			std::vector<Movable*> movable_objs;
-			std::vector<MovingPlatform*> moving_platforms;
+			struct PlatformStep {
+				MovingPlatform* platform;
+				Rect previous_bounds;
+				float dx;
+			};
+			std::vector<PlatformStep> moving_platforms;
 			
 			Mario* mario = nullptr;
 			

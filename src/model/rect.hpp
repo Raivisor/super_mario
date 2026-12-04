@@ -18,6 +18,7 @@ namespace sea {
 			int get_left() const noexcept;
 			int get_right() const noexcept;
 			int get_top() const noexcept;
+			int get_width() const noexcept { return width; }
 			float get_x() const noexcept;
 			float get_y() const noexcept;
 	};

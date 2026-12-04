@@ -1,4 +1,5 @@
 #include "collisionable.hpp"
+#include "movable.hpp"
 
 using sea::Collisionable;
 
@@ -18,4 +19,16 @@ bool Collisionable::is_active() const noexcept {
 
 void Collisionable::kill() noexcept {
 	is_active_ = false;
+}
+
+void Collisionable::process_platform_collision(float dx) noexcept {
+	if (Movable* rider = platform_rider()) {
+		rider->move_horizontal_offset(dx);
+	}
+}
+
+void Collisionable::process_platform_landing(Rect* support) noexcept {
+	if (Movable* rider = platform_rider()) {
+		rider->land_on(*support);
+	}
 }

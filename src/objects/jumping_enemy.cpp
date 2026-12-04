@@ -31,11 +31,15 @@ void JumpingEnemy::process_vertical_static_collision(Rect* obj) noexcept {
 		return;
 	}
 	if (vspeed > 0) {
-		top_left.y = obj->get_top() - height;
-		support = obj;
-		frames_until_jump = JUMP_PAUSE_FRAMES;
+		process_platform_landing(obj);
 	} else if (vspeed < 0) {
 		top_left.y = obj->get_bottom();
 	}
 	vspeed = 0;
+}
+
+void JumpingEnemy::process_platform_landing(Rect* obj) noexcept {
+	land_on(*obj);
+	support = obj;
+	frames_until_jump = JUMP_PAUSE_FRAMES;
 }

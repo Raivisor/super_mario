@@ -4,6 +4,32 @@
 
 using sea::Game;
 
+namespace {
+	bool overlaps_horizontally(const sea::Rect& a, const sea::Rect& b) noexcept {
+		return a.get_right() > b.get_left() && a.get_left() < b.get_right();
+	}
+
+	float limit_platform_offset(const sea::Rect& rider, const sea::Rect& support,
+		const std::vector<sea::Rect*>& obstacles, float dx) noexcept {
+		const float left = rider.get_x();
+		const float right = left + rider.get_width();
+		const float top = rider.get_y();
+		const float bottom = top + rider.get_height();
+		for (const sea::Rect* obstacle: obstacles) {
+			if (obstacle == &support || top >= obstacle->get_bottom()
+				|| bottom <= obstacle->get_top()) {
+				continue;
+			}
+			if (dx > 0 && obstacle->get_right() > left) {
+				dx = std::min(dx, std::max(0.0f, obstacle->get_left() - right));
+			} else if (dx < 0 && obstacle->get_left() < right) {
+				dx = std::max(dx, std::min(0.0f, obstacle->get_right() - left));
+			}
+		}
+		return dx;
+	}
+}
+
 Game::Game() {}
 
 void Game::add_collisionable(Collisionable* obj) {
@@ -27,7 +53,7 @@ void Game::add_static_obj(Rect* obj) {
 }
 
 void Game::add_moving_platform(MovingPlatform* obj) {
-	moving_platforms.push_back(obj);
+	moving_platforms.push_back({obj, *obj, 0.0f});
 }
 
 void Game::check_horizontally_static_collisions() noexcept {
@@ -68,26 +94,26 @@ bool Game::check_static_collisions(Collisionable* obj) const noexcept {
 }
 
 void Game::check_vertically_static_collisions() noexcept {
-	if (mario->has_collision(static_objs[static_objs.size() - 1])) {
+	if (mario && !static_objs.empty() && mario->has_collision(static_objs.back())) {
 		is_level_end_ = true;
 	}
 	
 	for (Collisionable* obj: collisionable_objs) {
+		Movable* rider = obj->is_active() ? obj->platform_rider() : nullptr;
+		const float vspeed = rider ? rider->get_vspeed() : 0.0f;
+		const float bottom = rider ? rider->get_y() + rider->get_height() : 0.0f;
 		for (Rect* static_obj: static_objs) {
-			const bool landing_on_platform = obj == mario && mario->get_vspeed() > 0
-				&& mario->get_y() + mario->get_height() - mario->get_vspeed()
-					<= static_obj->get_top() + 0.5f
-				&& mario->get_y() + mario->get_height() >= static_obj->get_top()
-				&& mario->get_right() > static_obj->get_left()
-				&& mario->get_left() < static_obj->get_right()
-				&& std::find(moving_platforms.begin(), moving_platforms.end(), static_obj)
-					!= moving_platforms.end();
-			if (obj->has_collision(static_obj) || landing_on_platform) {
+			constexpr float rounding_margin = 0.5f;
+			const float support_top = static_obj->get_top();
+			if (rider && vspeed > 0 && bottom - vspeed <= support_top + rounding_margin
+				&& bottom >= support_top && overlaps_horizontally(*rider, *static_obj)
+				&& std::any_of(moving_platforms.begin(), moving_platforms.end(),
+					[static_obj](const PlatformStep& step) { return step.platform == static_obj; })) {
+				obj->process_platform_landing(static_obj);
+				break;
+			}
+			if (obj->has_collision(static_obj)) {
 				obj->process_vertical_static_collision(static_obj);
-				if (landing_on_platform) {
-					mario->move_vertical_offset(static_obj->get_top()
-						- mario->get_height() - mario->get_y());
-				}
 				break;
 			}
 		}
@@ -131,39 +157,28 @@ void Game::move_objs_vertically() noexcept {
 }
 
 void Game::update_moving_platforms() noexcept {
-	MovingPlatform* carrier = nullptr;
-	if (mario && mario->is_active() && mario->get_vspeed() == 0) {
-		for (MovingPlatform* platform: moving_platforms) {
-			if (mario->get_bottom() == platform->get_top()
-				&& mario->get_right() > platform->get_left()
-				&& mario->get_left() < platform->get_right()) {
-				carrier = platform;
+	for (PlatformStep& step: moving_platforms) {
+		step.previous_bounds = *step.platform;
+		step.platform->move_horizontally();
+		step.dx = step.platform->get_x() - step.previous_bounds.get_x();
+	}
+	if (moving_platforms.empty()) {
+		return;
+	}
+
+	for (Collisionable* obj: collisionable_objs) {
+		const Movable* rider = obj->is_active() ? obj->platform_rider() : nullptr;
+		if (!rider || rider->get_vspeed() != 0) {
+			continue;
+		}
+		for (const PlatformStep& step: moving_platforms) {
+			if (rider->get_bottom() == step.previous_bounds.get_top()
+				&& overlaps_horizontally(*rider, step.previous_bounds)) {
+				obj->process_platform_collision(
+					limit_platform_offset(*rider, *step.platform, static_objs, step.dx));
 				break;
 			}
 		}
-	}
-	for (MovingPlatform* platform: moving_platforms) {
-		const float previous_x = platform->get_x();
-		platform->move_horizontally();
-		if (platform != carrier) {
-			continue;
-		}
-		float offset = platform->get_x() - previous_x;
-		const float mario_right = mario->get_x() + (mario->get_right() - mario->get_left());
-		for (Rect* obstacle: static_objs) {
-			if (obstacle == platform || mario->get_y() >= obstacle->get_bottom()
-				|| mario->get_y() + mario->get_height() <= obstacle->get_top()) {
-				continue;
-			}
-			if (offset > 0 && obstacle->get_right() > mario->get_x()) {
-				offset = std::min(offset, std::max(0.0f,
-					obstacle->get_left() - mario_right));
-			} else if (offset < 0 && obstacle->get_left() < mario_right) {
-				offset = std::max(offset, std::min(0.0f,
-					obstacle->get_right() - mario->get_x()));
-			}
-		}
-		mario->move_horizontal_offset(offset);
 	}
 }
 
@@ -194,6 +209,10 @@ void Game::remove_objs() {
 
 void Game::remove_static_obj(Rect* obj) {
 	remove_obj(static_objs, obj);
+	moving_platforms.erase(
+		std::remove_if(moving_platforms.begin(), moving_platforms.end(),
+			[obj](const PlatformStep& step) { return step.platform == obj; }),
+		moving_platforms.end());
 }
 
 void Game::start_level() noexcept {

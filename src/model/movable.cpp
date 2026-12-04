@@ -24,6 +24,11 @@ void Movable::jump() noexcept {
 	}
 }
 
+void Movable::land_on(const Rect& support) noexcept {
+	top_left.y = support.get_top() - height;
+	vspeed = 0;
+}
+
 void Movable::move_horizontal_offset(const float offset) noexcept {
 	top_left.x += offset;
 }

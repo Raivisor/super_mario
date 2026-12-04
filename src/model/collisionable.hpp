@@ -4,6 +4,8 @@
 #include "speed.hpp"
 
 namespace sea {
+	class Movable;
+
 	class Collisionable {
 		protected:
 			bool is_active_ = true;
@@ -19,5 +21,9 @@ namespace sea {
 			virtual void process_horizontal_static_collision(Rect*) noexcept = 0;
 			virtual void process_mario_collision(Collisionable*) noexcept = 0;
 			virtual void process_vertical_static_collision(Rect*) noexcept = 0;
+
+			virtual Movable* platform_rider() noexcept { return nullptr; }
+			virtual void process_platform_collision(float dx) noexcept;
+			virtual void process_platform_landing(Rect* support) noexcept;
 	};
 }
