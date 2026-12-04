@@ -2,7 +2,7 @@
 
 using sea::Collisionable;
 
-bool Collisionable::has_collision(Rect* obj) const noexcept {
+bool Collisionable::has_collision(const Rect* obj) const noexcept {
 	Rect myself = get_rect();
 	return (
 		myself.get_right() > obj->get_left() &&

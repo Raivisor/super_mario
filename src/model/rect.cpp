@@ -34,3 +34,8 @@ float Rect::get_x() const noexcept {
 float Rect::get_y() const noexcept {
 	return top_left.y;
 }
+
+bool Rect::overlaps_horizontally(const Rect& other, float other_offset) const noexcept {
+	const float other_left = other.get_x() + other_offset;
+	return top_left.x + width > other_left && top_left.x < other_left + other.width;
+}

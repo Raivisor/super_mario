@@ -120,6 +120,7 @@ void ConsoleUIFactory::create_moving_platform(
 	moving_platforms.emplace_back(new ConsoleMovingPlatform(
 		top_left, width, height, travel_distance, speed));
 	ConsoleMovingPlatform* platform = moving_platforms.back().get();
+	game->add_movable(platform);
 	game->add_moving_platform(platform);
 	game->add_map_movable(platform);
 	game->add_static_obj(platform);

@@ -9,7 +9,7 @@ namespace sea {
 			bool is_active_ = true;
 
 		public:
-			bool has_collision(Rect*) const noexcept;
+			virtual bool has_collision(const Rect*) const noexcept;
 			bool is_active() const noexcept;
 			void kill() noexcept;
 
@@ -18,6 +18,7 @@ namespace sea {
 
 			virtual void process_horizontal_static_collision(Rect*) noexcept = 0;
 			virtual void process_mario_collision(Collisionable*) noexcept = 0;
+			virtual void process_moving_platform(Collisionable*) noexcept {}
 			virtual void process_vertical_static_collision(Rect*) noexcept = 0;
 	};
 }

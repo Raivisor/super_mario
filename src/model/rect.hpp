@@ -18,6 +18,7 @@ namespace sea {
 			int get_left() const noexcept;
 			int get_right() const noexcept;
 			int get_top() const noexcept;
+			bool overlaps_horizontally(const Rect& other, float other_offset = 0) const noexcept;
 			float get_x() const noexcept;
 			float get_y() const noexcept;
 	};
