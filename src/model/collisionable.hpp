@@ -18,7 +18,6 @@ namespace sea {
 
 			virtual void process_horizontal_static_collision(Rect*) noexcept = 0;
 			virtual void process_mario_collision(Collisionable*) noexcept = 0;
-			virtual void process_moving_platform(Collisionable*) noexcept {}
 			virtual void process_vertical_static_collision(Rect*) noexcept = 0;
 	};
 }

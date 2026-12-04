@@ -80,6 +80,7 @@ void ConsoleUIFactory::create_mario(
 ) {
 	game->remove_collisionable(mario);
 	game->remove_movable(mario);
+	game->remove_platform_rider(mario);
 	game->remove_mario();
 	game_map->remove_obj(mario);
 	delete mario;
@@ -89,6 +90,7 @@ void ConsoleUIFactory::create_mario(
 	game->add_collisionable(mario);
 	game->add_movable(mario);
 	game->add_mario(mario);
+	game->add_platform_rider(mario);
 	game_map->add_obj(mario);
 }
 

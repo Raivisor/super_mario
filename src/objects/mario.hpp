@@ -1,12 +1,12 @@
 #pragma once
 
-#include "collisionable.hpp"
+#include "platform_rider.hpp"
 #include "movable.hpp"
 #include "rect.hpp"
 #include "speed.hpp"
 
 namespace sea {
-	class Mario : public Movable, public Collisionable {
+	class Mario : public Movable, public PlatformRider {
 		private:
 			bool on_platform = false;
 			float platform_step = 0;
@@ -21,7 +21,8 @@ namespace sea {
 			void move_map_right() noexcept;
 
 			void move_vertically() noexcept override;
-			void process_moving_platform(Collisionable* platform) noexcept override;
+
+			void process_moving_platform(Collisionable*) noexcept override;
 
 			void process_horizontal_static_collision(Rect*) noexcept override;
 			void process_mario_collision(Collisionable*) noexcept override;

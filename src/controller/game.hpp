@@ -10,6 +10,7 @@
 #include "map_movable.hpp"
 #include "mario.hpp"
 #include "movable.hpp"
+#include "platform_rider.hpp"
 #include "rect.hpp"
 
 namespace sea {
@@ -20,6 +21,7 @@ namespace sea {
 			std::vector<Collisionable*> collisionable_objs;
 			std::vector<Movable*> movable_objs;
 			std::vector<Collisionable*> moving_platforms;
+			std::vector<PlatformRider*> platform_riders;
 			
 			Mario* mario = nullptr;
 			
@@ -35,11 +37,13 @@ namespace sea {
 			void add_movable(Movable*);
 			void add_moving_platform(Collisionable*);
 			void add_static_obj(Rect*);
+			void add_platform_rider(PlatformRider*);
 			
 			void check_horizontally_static_collisions() noexcept;
 			void check_mario_collision();
 			bool check_static_collisions(Collisionable* obj) const noexcept;
 			void check_vertically_static_collisions() noexcept;
+			void check_moving_platform_collisions() noexcept;
 			
 			void finish() noexcept;
 			
@@ -50,13 +54,13 @@ namespace sea {
 			void move_map_right() noexcept;
 			void move_objs_horizontally() noexcept;
 			void move_objs_vertically() noexcept;
-			void check_moving_platform_collisions() noexcept;
 			
 			void remove_collisionable(Collisionable*);
 			void remove_map_movable(MapMovable*);
 			void remove_mario() noexcept;
 			void remove_movable(Movable*);
 			void remove_objs();
+			void remove_platform_rider(PlatformRider*);
 			void remove_static_obj(Rect*);
 			
 			void start_level() noexcept;

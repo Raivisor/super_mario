@@ -30,6 +30,10 @@ void Game::add_moving_platform(Collisionable* obj) {
 	moving_platforms.push_back(obj);
 }
 
+void Game::add_platform_rider(PlatformRider* rider) {
+	platform_riders.push_back(rider);
+}
+
 void Game::check_horizontally_static_collisions() noexcept {
 	for (Collisionable* obj: collisionable_objs) {
 		for (Rect* static_obj: static_objs) {
@@ -49,7 +53,6 @@ void Game::check_mario_collision() {
 			if (!mario->is_active()) {
 				break;
 			} else if (!obj->is_active()) {
-				// TODO
 				collisionable_objs[i] = collisionable_objs.back();
 				collisionable_objs.pop_back();
 				i--;
@@ -77,6 +80,20 @@ void Game::check_vertically_static_collisions() noexcept {
 			if (obj->has_collision(static_obj)) {
 				obj->process_vertical_static_collision(static_obj);
 				break;
+			}
+		}
+	}
+}
+
+void Game::check_moving_platform_collisions() noexcept {
+	for (PlatformRider* rider: platform_riders) {
+		if (!rider->is_active()) {
+			continue;
+		}
+		for (Collisionable* platform: moving_platforms) {
+			const Rect bounds = rider->get_rect();
+			if (platform->has_collision(&bounds)) {
+				rider->process_moving_platform(platform);
 			}
 		}
 	}
@@ -118,17 +135,6 @@ void Game::move_objs_vertically() noexcept {
 	}
 }
 
-void Game::check_moving_platform_collisions() noexcept {
-	if (!mario || !mario->is_active()) {
-		return;
-	}
-	for (Collisionable* platform: moving_platforms) {
-		if (platform->has_collision(mario)) {
-			mario->process_moving_platform(platform);
-		}
-	}
-}
-
 void Game::remove_collisionable(Collisionable* obj) {
 	remove_obj(collisionable_objs, obj);
 	remove_obj(moving_platforms, obj);
@@ -152,7 +158,12 @@ void Game::remove_objs() {
 	movable_objs.clear();
 	static_objs.clear();
 	moving_platforms.clear();
+	platform_riders.clear();
 	remove_mario();
+}
+
+void Game::remove_platform_rider(PlatformRider* rider) {
+	remove_obj(platform_riders, rider);
 }
 
 void Game::remove_static_obj(Rect* obj) {
