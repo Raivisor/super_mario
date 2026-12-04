@@ -19,3 +19,11 @@ bool Collisionable::is_active() const noexcept {
 void Collisionable::kill() noexcept {
 	is_active_ = false;
 }
+
+bool Collisionable::try_resolve_vertical_contact(Rect* obstacle, bool) noexcept {
+	if (!has_collision(obstacle)) {
+		return false;
+	}
+	process_vertical_static_collision(obstacle);
+	return true;
+}

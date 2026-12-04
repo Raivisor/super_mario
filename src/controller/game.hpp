@@ -8,9 +8,8 @@
 
 #include "collisionable.hpp"
 #include "map_movable.hpp"
-#include "mario.hpp"
 #include "movable.hpp"
-#include "moving_platform.hpp"
+#include "moving_support.hpp"
 #include "rect.hpp"
 
 namespace sea {
@@ -20,9 +19,9 @@ namespace sea {
 			std::vector<Rect*> static_objs;
 			std::vector<Collisionable*> collisionable_objs;
 			std::vector<Movable*> movable_objs;
-			std::vector<MovingPlatform*> moving_platforms;
+			std::vector<MovingSupport*> moving_support;
 			
-			Mario* mario = nullptr;
+			Collisionable* player = nullptr;
 			
 			bool is_finished_ = false;
 			bool is_level_end_ = false;
@@ -32,9 +31,9 @@ namespace sea {
 			
 			void add_collisionable(Collisionable*);
 			void add_map_movable(MapMovable*);
-			void add_mario(Mario*);
+			void set_player(Collisionable*) noexcept;
 			void add_movable(Movable*);
-			void add_moving_platform(MovingPlatform*);
+			void add_moving_support(MovingSupport*);
 			void add_static_obj(Rect*);
 			
 			void check_horizontally_static_collisions() noexcept;
@@ -55,7 +54,6 @@ namespace sea {
 			
 			void remove_collisionable(Collisionable*);
 			void remove_map_movable(MapMovable*);
-			void remove_mario() noexcept;
 			void remove_movable(Movable*);
 			void remove_objs();
 			void remove_static_obj(Rect*);

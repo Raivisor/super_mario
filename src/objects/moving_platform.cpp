@@ -25,3 +25,12 @@ void MovingPlatform::move_horizontally() noexcept {
 		speed = -speed;
 	}
 }
+
+void MovingPlatform::advance_support(Collisionable* player, std::vector<Rect*>& obstacles) noexcept {
+	const Rect previous_bounds = *this;
+	move_horizontally();
+	const float dx = get_x() - previous_bounds.get_x();
+	if (player && dx != 0.0f) {
+		player->apply_support_motion(previous_bounds, *this, dx, obstacles);
+	}
+}

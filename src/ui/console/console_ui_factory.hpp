@@ -18,20 +18,21 @@ namespace sea {
 	class ConsoleUIFactory : public UIFactory {
 		private:
 			ConsoleGameMap* game_map = nullptr;
-			std::vector<ConsoleBox*> boxes;
-			std::vector<ConsoleFullBox*> full_boxes;
-			std::vector<ConsoleShip*> ships;
+			std::vector<std::unique_ptr<ConsoleBox>> boxes;
+			std::vector<std::unique_ptr<ConsoleFullBox>> full_boxes;
+			std::vector<std::unique_ptr<ConsoleShip>> ships;
 			ConsoleMario* mario = nullptr;
-			std::vector<ConsoleEnemy*> enemies;
+			std::vector<std::unique_ptr<ConsoleEnemy>> enemies;
 			std::vector<std::unique_ptr<ConsoleFlyingEnemy>> flying_enemies;
 			std::vector<std::unique_ptr<ConsoleJumpingEnemy>> jumping_enemies;
 			std::vector<std::unique_ptr<ConsoleMovingPlatform>> moving_platforms;
-			std::vector<ConsoleMoney*> moneys;
+			std::vector<std::unique_ptr<ConsoleMoney>> moneys;
 
 		public:
 			ConsoleUIFactory(Game* game);
 			
 			void clear_data() override;
+			void remove_fallen_objects() override;
 			void create_box(
 				const Coord& top_left, const int width, const int height
 			) override;

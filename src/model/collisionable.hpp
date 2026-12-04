@@ -3,6 +3,8 @@
 #include "rect.hpp"
 #include "speed.hpp"
 
+#include <vector>
+
 namespace sea {
 	class Collisionable {
 		protected:
@@ -19,5 +21,13 @@ namespace sea {
 			virtual void process_horizontal_static_collision(Rect*) noexcept = 0;
 			virtual void process_mario_collision(Collisionable*) noexcept = 0;
 			virtual void process_vertical_static_collision(Rect*) noexcept = 0;
+			virtual bool try_resolve_vertical_contact(Rect*, bool moving_support) noexcept;
+
+			virtual void apply_support_motion(
+				const Rect& previous_bound,
+				const Rect& support,
+				float dx,
+				std::vector<Rect*>& obtaacles		
+			) noexcept {};
 	};
 }

@@ -1,9 +1,13 @@
 #pragma once
 
+#include "collisionable.hpp"
+#include "moving_support.hpp"
 #include "ship.hpp"
 
+#include <vector>
+
 namespace sea {
-	class MovingPlatform : public Ship {
+	class MovingPlatform : public Ship, public MovingSupport {
 		private:
 			const float travel_distance;
 			float travelled_distance = 0;
@@ -16,5 +20,7 @@ namespace sea {
 			);
 
 			void move_horizontally() noexcept;
+
+			void advance_support(Collisionable* player, std::vector<Rect*>& obtacles) noexcept override;
 	};
 }

@@ -19,5 +19,13 @@ namespace sea {
 			void process_horizontal_static_collision(Rect*) noexcept override;
 			void process_mario_collision(Collisionable*) noexcept override;
 			void process_vertical_static_collision(Rect*) noexcept override;
+			bool try_resolve_vertical_contact(Rect*, bool moving_support) noexcept override;
+
+			void apply_support_motion(
+				const Rect& previous_bound,
+				const Rect& support,
+				float dx,
+				std::vector<Rect*>& obtacles
+			) noexcept override;
 	};
 }

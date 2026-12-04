@@ -14,8 +14,8 @@ void Game::add_map_movable(MapMovable* obj) {
 	map_movable_objs.push_back(obj);
 }
 
-void Game::add_mario(Mario* obj) {
-	mario = obj;
+void Game::set_player(Collisionable* obj) noexcept {
+	player = obj;
 }
 
 void Game::add_movable(Movable* obj) {
@@ -26,8 +26,8 @@ void Game::add_static_obj(Rect* obj) {
 	static_objs.push_back(obj);
 }
 
-void Game::add_moving_platform(MovingPlatform* obj) {
-	moving_platforms.push_back(obj);
+void Game::add_moving_support(MovingSupport* obj) {
+	moving_support.push_back(obj);
 }
 
 void Game::check_horizontally_static_collisions() noexcept {
@@ -42,14 +42,17 @@ void Game::check_horizontally_static_collisions() noexcept {
 }
 
 void Game::check_mario_collision() {
+	if (!player) {
+		return;
+	}
+	Rect player_bounds = player->get_rect();
 	for (int i = 0; i < collisionable_objs.size(); i++) {
 		Collisionable* obj = collisionable_objs[i];
-		if (obj->has_collision(mario)) {
-			obj->process_mario_collision(mario);
-			if (!mario->is_active()) {
+		if (obj->has_collision(&player_bounds)) {
+			obj->process_mario_collision(player);
+			if (!player->is_active()) {
 				break;
 			} else if (!obj->is_active()) {
-				// TODO
 				collisionable_objs[i] = collisionable_objs.back();
 				collisionable_objs.pop_back();
 				i--;
@@ -68,26 +71,16 @@ bool Game::check_static_collisions(Collisionable* obj) const noexcept {
 }
 
 void Game::check_vertically_static_collisions() noexcept {
-	if (mario->has_collision(static_objs[static_objs.size() - 1])) {
+	if (player && !static_objs.empty() && player->has_collision(static_objs.back())) {
 		is_level_end_ = true;
 	}
 	
 	for (Collisionable* obj: collisionable_objs) {
 		for (Rect* static_obj: static_objs) {
-			const bool landing_on_platform = obj == mario && mario->get_vspeed() > 0
-				&& mario->get_y() + mario->get_height() - mario->get_vspeed()
-					<= static_obj->get_top() + 0.5f
-				&& mario->get_y() + mario->get_height() >= static_obj->get_top()
-				&& mario->get_right() > static_obj->get_left()
-				&& mario->get_left() < static_obj->get_right()
-				&& std::find(moving_platforms.begin(), moving_platforms.end(), static_obj)
-					!= moving_platforms.end();
-			if (obj->has_collision(static_obj) || landing_on_platform) {
-				obj->process_vertical_static_collision(static_obj);
-				if (landing_on_platform) {
-					mario->move_vertical_offset(static_obj->get_top()
-						- mario->get_height() - mario->get_y());
-				}
+			const bool is_moving_support =
+				std::find(moving_support.begin(), moving_support.end(), static_obj)
+					!= moving_support.end();
+			if (obj->try_resolve_vertical_contact(static_obj, is_moving_support)) {
 				break;
 			}
 		}
@@ -131,39 +124,8 @@ void Game::move_objs_vertically() noexcept {
 }
 
 void Game::update_moving_platforms() noexcept {
-	MovingPlatform* carrier = nullptr;
-	if (mario && mario->is_active() && mario->get_vspeed() == 0) {
-		for (MovingPlatform* platform: moving_platforms) {
-			if (mario->get_bottom() == platform->get_top()
-				&& mario->get_right() > platform->get_left()
-				&& mario->get_left() < platform->get_right()) {
-				carrier = platform;
-				break;
-			}
-		}
-	}
-	for (MovingPlatform* platform: moving_platforms) {
-		const float previous_x = platform->get_x();
-		platform->move_horizontally();
-		if (platform != carrier) {
-			continue;
-		}
-		float offset = platform->get_x() - previous_x;
-		const float mario_right = mario->get_x() + (mario->get_right() - mario->get_left());
-		for (Rect* obstacle: static_objs) {
-			if (obstacle == platform || mario->get_y() >= obstacle->get_bottom()
-				|| mario->get_y() + mario->get_height() <= obstacle->get_top()) {
-				continue;
-			}
-			if (offset > 0 && obstacle->get_right() > mario->get_x()) {
-				offset = std::min(offset, std::max(0.0f,
-					obstacle->get_left() - mario_right));
-			} else if (offset < 0 && obstacle->get_left() < mario_right) {
-				offset = std::max(offset, std::min(0.0f,
-					obstacle->get_right() - mario->get_x()));
-			}
-		}
-		mario->move_horizontal_offset(offset);
+	for (MovingSupport* support: moving_support) {
+		support->advance_support(player, static_objs);
 	}
 }
 
@@ -175,10 +137,6 @@ void Game::remove_map_movable(MapMovable* obj) {
 	remove_obj(map_movable_objs, obj);
 }
 
-void Game::remove_mario() noexcept {
-	mario = nullptr;
-}
-
 void Game::remove_movable(Movable* obj) {
 	remove_obj(movable_objs, obj);
 }
@@ -188,12 +146,16 @@ void Game::remove_objs() {
 	map_movable_objs.clear();
 	movable_objs.clear();
 	static_objs.clear();
-	moving_platforms.clear();
-	remove_mario();
+	moving_support.clear();
+	set_player(nullptr);
 }
 
 void Game::remove_static_obj(Rect* obj) {
 	remove_obj(static_objs, obj);
+	const auto support = std::find(moving_support.begin(), moving_support.end(), obj);
+	if (support != moving_support.end()) {
+		moving_support.erase(support);
+	}
 }
 
 void Game::start_level() noexcept {

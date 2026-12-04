@@ -19,11 +19,33 @@ void ConsoleUIFactory::clear_data() {
 	moneys.clear();
 }
 
+void ConsoleUIFactory::remove_fallen_objects() {
+	auto remove_fallen = [this](auto& objects, const bool require_inactive) {
+		for (auto it = objects.begin(); it != objects.end();) {
+			auto* obj = it->get();
+			if (game_map->is_below_map(obj->get_top())
+				&& (!require_inactive || !obj->is_active())) {
+				game->remove_collisionable(obj);
+				game->remove_movable(obj);
+				game->remove_map_movable(obj);
+				game_map->remove_obj(obj);
+				it = objects.erase(it);
+			} else {
+				++it;
+			}
+		}
+	};
+	remove_fallen(enemies, true);
+	remove_fallen(flying_enemies, true);
+	remove_fallen(jumping_enemies, true);
+	remove_fallen(moneys, false);
+}
+
 void ConsoleUIFactory::create_box(
 	const Coord& top_left, const int width, const int height
 ) {
 	ConsoleBox* box = new ConsoleBox(top_left, width, height);
-	boxes.push_back(box);
+	boxes.emplace_back(box);
 	game->add_map_movable(box);
 	game->add_static_obj(box);
 	game_map->add_obj(box);
@@ -33,7 +55,7 @@ void ConsoleUIFactory::create_enemy(
 	const Coord& top_left, const int width, const int height
 ) {
 	ConsoleEnemy* enemy = new ConsoleEnemy(top_left, width, height);
-	enemies.push_back(enemy);
+	enemies.emplace_back(enemy);
 	game->add_map_movable(enemy);
 	game->add_movable(enemy);
 	game->add_collisionable(enemy);
@@ -68,7 +90,7 @@ void ConsoleUIFactory::create_full_box(
 	const Coord& top_left, const int width, const int height
 ) {
 	ConsoleFullBox* full_box = new ConsoleFullBox(top_left, width, height, this);
-	full_boxes.push_back(full_box);
+	full_boxes.emplace_back(full_box);
 	game->add_collisionable(full_box);
 	game->add_map_movable(full_box);
 	game->add_static_obj(full_box);
@@ -80,7 +102,7 @@ void ConsoleUIFactory::create_mario(
 ) {
 	game->remove_collisionable(mario);
 	game->remove_movable(mario);
-	game->remove_mario();
+	game->set_player(nullptr);
 	game_map->remove_obj(mario);
 	delete mario;
 	mario = nullptr;
@@ -88,7 +110,7 @@ void ConsoleUIFactory::create_mario(
 	mario = new ConsoleMario(top_left, width, height);
 	game->add_collisionable(mario);
 	game->add_movable(mario);
-	game->add_mario(mario);
+	game->set_player(mario);
 	game_map->add_obj(mario);
 }
 
@@ -96,7 +118,7 @@ void ConsoleUIFactory::create_money(
 	const Coord& top_left, const int width, const int height
 ) {
 	ConsoleMoney* money = new ConsoleMoney(top_left, width, height);
-	moneys.push_back(money);
+	moneys.emplace_back(money);
 	game->add_map_movable(money);
 	game->add_movable(money);
 	game->add_collisionable(money);
@@ -107,7 +129,7 @@ void ConsoleUIFactory::create_ship(
 	const Coord& top_left, const int width, const int height
 ) {
 	ConsoleShip* ship = new ConsoleShip(top_left, width, height);
-	ships.push_back(ship);
+	ships.emplace_back(ship);
 	game->add_map_movable(ship);
 	game->add_static_obj(ship);
 	game_map->add_obj(ship);
@@ -120,7 +142,7 @@ void ConsoleUIFactory::create_moving_platform(
 	moving_platforms.emplace_back(new ConsoleMovingPlatform(
 		top_left, width, height, travel_distance, speed));
 	ConsoleMovingPlatform* platform = moving_platforms.back().get();
-	game->add_moving_platform(platform);
+	game->add_moving_support(platform);
 	game->add_map_movable(platform);
 	game->add_static_obj(platform);
 	game_map->add_obj(platform);
