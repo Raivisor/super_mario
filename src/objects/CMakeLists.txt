@@ -4,6 +4,7 @@ target_sources(${PROJECT_NAME}
 		flying_enemy.cpp
 		jumping_enemy.cpp
 		moving_platform.cpp
+		mushroom.cpp
 		full_box.cpp
 		enemy.cpp
 		mario.cpp
