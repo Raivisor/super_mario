@@ -7,10 +7,6 @@
 
 namespace sea {
 	class Mario : public Movable, public PlatformRider {
-		private:
-			bool on_platform = false;
-			float platform_step = 0;
-
 		public:
 			Mario(const Coord& top_left, const int width, const int height);
 

@@ -4,6 +4,10 @@
 
 namespace sea {
 	class PlatformRider : public Collisionable {
+		protected:
+			float platform_step = 0;
+			bool on_platform = false;
+
 		public:
 			virtual void process_moving_platform(Collisionable*) noexcept = 0;
 	};
