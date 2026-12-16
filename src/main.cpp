@@ -63,7 +63,8 @@ int main() {
 	keyboard->on();
 	
 	sea::Game game;
-	sea::UIFactory* ui_factory = new sea::ConsoleUIFactory(&game);
+	sea::ConsoleUIFactory console_factory(&game);
+	sea::UIFactory* ui_factory = &console_factory;
 	sea::GameMap* game_map = ui_factory->get_game_map(map_height, map_weight);
 	sea::GameLevel* game_level = new sea::FirstLevel(ui_factory);
 	sea::Mario* mario = ui_factory->get_mario();

@@ -19,21 +19,22 @@
 namespace sea {
 	class ConsoleUIFactory : public UIFactory {
 		private:
-			ConsoleGameMap* game_map = nullptr;
-			std::vector<ConsoleBox*> boxes;
-			std::vector<ConsoleFullBox*> full_boxes;
-			std::vector<ConsoleShip*> ships;
-			ConsoleMario* mario = nullptr;
-			std::vector<ConsoleEnemy*> enemies;
+			std::unique_ptr<ConsoleGameMap> game_map;
+			std::vector<std::unique_ptr<ConsoleBox>> boxes;
+			std::vector<std::unique_ptr<ConsoleFullBox>> full_boxes;
+			std::vector<std::unique_ptr<ConsoleShip>> ships;
+			std::unique_ptr<ConsoleMario> mario;
+			std::vector<std::unique_ptr<ConsoleEnemy>> enemies;
 			std::vector<std::unique_ptr<ConsoleFlyingEnemy>> flying_enemies;
 			std::vector<std::unique_ptr<ConsoleJumpingEnemy>> jumping_enemies;
 			std::vector<std::unique_ptr<ConsoleMovingPlatform>> moving_platforms;
-			std::vector<ConsoleMoney*> moneys;
+			std::vector<std::unique_ptr<ConsoleMoney>> moneys;
 			std::vector<std::unique_ptr<ConsoleMushroom>> mushrooms;
 			std::mt19937 mushroom_rng{std::random_device{}()};
 
 		public:
 			ConsoleUIFactory(Game* game);
+			~ConsoleUIFactory();
 			
 			void clear_data() override;
 			void create_box(

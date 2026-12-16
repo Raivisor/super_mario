@@ -9,6 +9,7 @@ target_sources(${PROJECT_NAME}
 		enemy.cpp
 		mario.cpp
 		money.cpp
+		rolling_pickup.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

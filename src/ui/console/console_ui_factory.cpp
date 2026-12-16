@@ -4,15 +4,20 @@ using sea::ConsoleUIFactory;
 
 ConsoleUIFactory::ConsoleUIFactory(Game* game) : UIFactory(game) {}
 
+ConsoleUIFactory::~ConsoleUIFactory() {
+	clear_data();
+}
+
 void ConsoleUIFactory::clear_data() {
 	game->remove_objs();
-	game_map->remove_objs();
+	if (game_map) {
+		game_map->remove_objs();
+	}
 	flying_enemies.clear();
 	jumping_enemies.clear();
 	moving_platforms.clear();
 	mushrooms.clear();
-	delete mario;
-	mario = nullptr;
+	mario.reset();
 	boxes.clear();
 	full_boxes.clear();
 	ships.clear();
@@ -23,8 +28,8 @@ void ConsoleUIFactory::clear_data() {
 void ConsoleUIFactory::create_box(
 	const Coord& top_left, const int width, const int height
 ) {
-	ConsoleBox* box = new ConsoleBox(top_left, width, height);
-	boxes.push_back(box);
+	boxes.push_back(std::make_unique<ConsoleBox>(top_left, width, height));
+	ConsoleBox* box = boxes.back().get();
 	game->add_map_movable(box);
 	game->add_static_obj(box);
 	game_map->add_obj(box);
@@ -33,8 +38,8 @@ void ConsoleUIFactory::create_box(
 void ConsoleUIFactory::create_enemy(
 	const Coord& top_left, const int width, const int height
 ) {
-	ConsoleEnemy* enemy = new ConsoleEnemy(top_left, width, height);
-	enemies.push_back(enemy);
+	enemies.push_back(std::make_unique<ConsoleEnemy>(top_left, width, height));
+	ConsoleEnemy* enemy = enemies.back().get();
 	game->add_map_movable(enemy);
 	game->add_movable(enemy);
 	game->add_collisionable(enemy);
@@ -69,8 +74,8 @@ void ConsoleUIFactory::create_jumping_enemy(
 void ConsoleUIFactory::create_full_box(
 	const Coord& top_left, const int width, const int height
 ) {
-	ConsoleFullBox* full_box = new ConsoleFullBox(top_left, width, height, this);
-	full_boxes.push_back(full_box);
+	full_boxes.push_back(std::make_unique<ConsoleFullBox>(top_left, width, height, this));
+	ConsoleFullBox* full_box = full_boxes.back().get();
 	game->add_collisionable(full_box);
 	game->add_map_movable(full_box);
 	game->add_static_obj(full_box);
@@ -80,27 +85,28 @@ void ConsoleUIFactory::create_full_box(
 void ConsoleUIFactory::create_mario(
 	const Coord& top_left, const int width, const int height
 ) {
-	game->remove_collisionable(mario);
-	game->remove_movable(mario);
-	game->remove_platform_rider(mario);
-	game->remove_mario();
-	game_map->remove_obj(mario);
-	delete mario;
-	mario = nullptr;
-	
-	mario = new ConsoleMario(top_left, width, height);
-	game->add_collisionable(mario);
-	game->add_movable(mario);
-	game->add_mario(mario);
-	game->add_platform_rider(mario);
-	game_map->add_obj(mario);
+	auto next_mario = std::make_unique<ConsoleMario>(top_left, width, height);
+	if (mario) {
+		game->remove_collisionable(mario.get());
+		game->remove_movable(mario.get());
+		game->remove_platform_rider(mario.get());
+		game->remove_mario();
+		game_map->remove_obj(mario.get());
+	}
+
+	mario.swap(next_mario);
+	game->add_collisionable(mario.get());
+	game->add_movable(mario.get());
+	game->add_mario(mario.get());
+	game->add_platform_rider(mario.get());
+	game_map->add_obj(mario.get());
 }
 
 void ConsoleUIFactory::create_money(
 	const Coord& top_left, const int width, const int height
 ) {
-	ConsoleMoney* money = new ConsoleMoney(top_left, width, height);
-	moneys.push_back(money);
+	moneys.push_back(std::make_unique<ConsoleMoney>(top_left, width, height));
+	ConsoleMoney* money = moneys.back().get();
 	game->add_map_movable(money);
 	game->add_movable(money);
 	game->add_collisionable(money);
@@ -139,8 +145,8 @@ void ConsoleUIFactory::create_mushroom(
 void ConsoleUIFactory::create_ship(
 	const Coord& top_left, const int width, const int height
 ) {
-	ConsoleShip* ship = new ConsoleShip(top_left, width, height);
-	ships.push_back(ship);
+	ships.push_back(std::make_unique<ConsoleShip>(top_left, width, height));
+	ConsoleShip* ship = ships.back().get();
 	game->add_map_movable(ship);
 	game->add_static_obj(ship);
 	game_map->add_obj(ship);
@@ -148,11 +154,11 @@ void ConsoleUIFactory::create_ship(
 
 sea::GameMap* ConsoleUIFactory::get_game_map(const int height, const int width) {
 	if (game_map == nullptr) {
-		game_map = new ConsoleGameMap(height, width);
+		game_map = std::make_unique<ConsoleGameMap>(height, width);
 	}
-	return game_map;
+	return game_map.get();
 }
 
 sea::Mario* ConsoleUIFactory::get_mario() {
-	return mario;
+	return mario.get();
 }
