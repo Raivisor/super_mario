@@ -109,25 +109,9 @@ void Game::check_mushroom_collision() noexcept {
 	}
 	const auto now = std::chrono::steady_clock::now();
 	for (Mushroom* mushroom: mushrooms) {
-		if (!mushroom->is_active() || !mushroom->has_collision(mario)) {
-			continue;
+		if (mushroom->is_active() && mushroom->has_collision(mario)) {
+			mario->apply_mushroom_bonus(mushroom->get_bonus(), now, static_objs);
 		}
-
-		MushroomBonus bonus = mushroom->get_bonus();
-		if (!bonus.poison) {
-			Mario grown = *mario;
-			grown.apply_mushroom_bonus(bonus, now);
-			if (check_static_collisions(&grown)) {
-				bonus.bonus_scale = 1;
-			}
-		}
-
-		mario->apply_mushroom_bonus(bonus, now);
-		mushroom->process_mario_collision(mario);
-		remove_collisionable(mushroom);
-		remove_platform_rider(mushroom);
-		remove_movable(mushroom);
-		remove_map_movable(mushroom);
 	}
 }
 

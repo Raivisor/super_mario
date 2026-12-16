@@ -56,7 +56,7 @@ void Mario::process_moving_platform(Collisionable* platform) noexcept {
 }
 
 void Mario::apply_mushroom_bonus(const MushroomBonus& bonus,
-	std::chrono::steady_clock::time_point now) noexcept {
+	std::chrono::steady_clock::time_point now, const std::vector<Rect*>& obstacles) noexcept {
 	mushroom_bonus = bonus;
 	mushroom_bonus_end = now + std::chrono::seconds{10};
 	mushroom_bonus_active = true;
@@ -66,7 +66,11 @@ void Mario::apply_mushroom_bonus(const MushroomBonus& bonus,
 	} else {
 		const int new_width = std::max(1, static_cast<int>(std::lround(original_width * bonus.bonus_scale)));
 		const int new_height = std::max(1, static_cast<int>(std::lround(original_height * bonus.bonus_scale)));
-		resize(new_width, new_height);
+		Mario grown = *this;
+		grown.resize(new_width, new_height);
+		const bool blocked = std::any_of(obstacles.begin(), obstacles.end(),
+			[&grown](const Rect* obstacle) { return grown.has_collision(obstacle); });
+		resize(blocked ? original_width : new_width, blocked ? original_height : new_height);
 	}
 }
 

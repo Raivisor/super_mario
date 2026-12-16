@@ -7,6 +7,7 @@
 #include "speed.hpp"
 
 #include <chrono>
+#include <vector>
 
 namespace sea {
 	class Mario : public Movable, public PlatformRider {
@@ -35,7 +36,7 @@ namespace sea {
 			void process_moving_platform(Collisionable*) noexcept override;
 
 			void apply_mushroom_bonus(const MushroomBonus& bonus,
-				std::chrono::steady_clock::time_point now) noexcept;
+				std::chrono::steady_clock::time_point now, const std::vector<Rect*>& obstacles = {}) noexcept;
 			void update_mushroom_bonus(std::chrono::steady_clock::time_point now) noexcept;
 
 			void process_horizontal_static_collision(Rect*) noexcept override;
