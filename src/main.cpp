@@ -70,22 +70,15 @@ int main() {
 	
 	sea::UserInput user_input;
 	do {
+		game.update_mushroom_bonus();
 		// 2. Получение пользовательского ввода	
 		user_input = keyboard->get_user_input();
 		switch (user_input) {
 			case sea::UserInput::MAP_LEFT:
-				mario->move_map_left();
-				if (!game.check_static_collisions(mario)) {
-					game.move_map_left();
-				}
-				mario->move_map_right();
+				game.move_mario_horizontally(mario->get_walk_step());
 				break;
 			case sea::UserInput::MAP_RIGHT:
-				mario->move_map_right();
-				if (!game.check_static_collisions(mario)) {
-					game.move_map_right();
-				}
-				mario->move_map_left();
+				game.move_mario_horizontally(-mario->get_walk_step());
 				break;
 			case sea::UserInput::MARIO_JUMP:
 				mario->jump();
@@ -101,6 +94,7 @@ int main() {
 		game.check_horizontally_static_collisions();
 		
 		game.move_objs_vertically();
+		game.check_mushroom_collision();
 		game.check_mario_collision();
 		game.check_vertically_static_collisions();
 		

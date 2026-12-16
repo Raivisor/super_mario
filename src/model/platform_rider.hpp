@@ -3,7 +3,7 @@
 #include "collisionable.hpp"
 
 namespace sea {
-	class PlatformRider : public Collisionable {
+	class PlatformRider : virtual public Collisionable {
 		protected:
 			float platform_step = 0;
 			bool on_platform = false;

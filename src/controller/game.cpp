@@ -34,6 +34,10 @@ void Game::add_platform_rider(PlatformRider* rider) {
 	platform_riders.push_back(rider);
 }
 
+void Game::add_mushroom(Mushroom* mushroom) {
+	mushrooms.push_back(mushroom);
+}
+
 void Game::check_horizontally_static_collisions() noexcept {
 	for (Collisionable* obj: collisionable_objs) {
 		for (Rect* static_obj: static_objs) {
@@ -99,6 +103,40 @@ void Game::check_moving_platform_collisions() noexcept {
 	}
 }
 
+void Game::check_mushroom_collision() noexcept {
+	if (!mario || !mario->is_active()) {
+		return;
+	}
+	const auto now = std::chrono::steady_clock::now();
+	for (Mushroom* mushroom: mushrooms) {
+		if (!mushroom->is_active() || !mushroom->has_collision(mario)) {
+			continue;
+		}
+
+		MushroomBonus bonus = mushroom->get_bonus();
+		if (!bonus.poison) {
+			Mario grown = *mario;
+			grown.apply_mushroom_bonus(bonus, now);
+			if (check_static_collisions(&grown)) {
+				bonus.bonus_scale = 1;
+			}
+		}
+
+		mario->apply_mushroom_bonus(bonus, now);
+		mushroom->process_mario_collision(mario);
+		remove_collisionable(mushroom);
+		remove_platform_rider(mushroom);
+		remove_movable(mushroom);
+		remove_map_movable(mushroom);
+	}
+}
+
+void Game::update_mushroom_bonus() noexcept {
+	if (mario) {
+		mario->update_mushroom_bonus(std::chrono::steady_clock::now());
+	}
+}
+
 void Game::finish() noexcept {
 	is_finished_ = true;
 }
@@ -111,15 +149,36 @@ bool Game::is_level_end() const noexcept {
 	return is_level_end_;
 }
 
-void Game::move_map_left() noexcept {
+void Game::move_map_left(float step) noexcept {
 	for (MapMovable* obj: map_movable_objs) {
-		obj->move_map_left();
+		obj->move_map_left(step);
 	}
 }
 
-void Game::move_map_right() noexcept {
+void Game::move_map_right(float step) noexcept {
 	for (MapMovable* obj: map_movable_objs) {
-		obj->move_map_right();
+		obj->move_map_right(step);
+	}
+}
+
+void Game::move_mario_horizontally(float offset) noexcept {
+	if (!mario) {
+		return;
+	}
+	constexpr float max_step = MapMovable::MAP_STEP;
+	while (offset != 0) {
+		const float step = std::max(-max_step, std::min(max_step, offset));
+		Mario probe = *mario;
+		probe.move_horizontal_offset(step);
+		if (check_static_collisions(&probe)) {
+			break;
+		}
+		if (step > 0) {
+			move_map_left(step);
+		} else {
+			move_map_right(-step);
+		}
+		offset -= step;
 	}
 }
 
@@ -159,6 +218,7 @@ void Game::remove_objs() {
 	static_objs.clear();
 	moving_platforms.clear();
 	platform_riders.clear();
+	mushrooms.clear();
 	remove_mario();
 }
 

@@ -9,10 +9,10 @@ RectMapMovableAdapter::RectMapMovableAdapter(
 	this->height = height;
 }
 
-void RectMapMovableAdapter::move_map_left() noexcept {
-	top_left.x -= MapMovable::MAP_STEP;
+void RectMapMovableAdapter::move_map_left(float step) noexcept {
+	top_left.x -= step;
 }
 
-void RectMapMovableAdapter::move_map_right() noexcept {
-	top_left.x += MapMovable::MAP_STEP;
+void RectMapMovableAdapter::move_map_right(float step) noexcept {
+	top_left.x += step;
 }

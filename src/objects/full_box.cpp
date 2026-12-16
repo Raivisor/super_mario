@@ -1,5 +1,7 @@
 #include "full_box.hpp"
 
+#include <random>
+
 using sea::FullBox;
 
 FullBox::FullBox(
@@ -19,9 +21,20 @@ sea::Speed FullBox::get_speed() const noexcept {
 void FullBox::process_horizontal_static_collision(Rect* obj) noexcept {}
 
 void FullBox::process_mario_collision(Collisionable* mario) noexcept {
-	if (mario->get_speed().v < 0) {
-		kill();
-		ui_factory->create_money({top_left.x, top_left.y - 3}, 3, 2);
+	if (!is_active() || mario->get_speed().v >= 0) {
+		return;
+	}
+
+	static std::mt19937 gen{std::random_device{}()};
+	std::bernoulli_distribution spawn_mushroom{0.25};
+
+	const Coord spawn{top_left.x, top_left.y - 3};
+	kill();
+
+	if(spawn_mushroom(gen)) {
+		ui_factory->create_mushroom(spawn, 3, 2);
+	} else {
+		ui_factory->create_money(spawn, 3, 2);
 	}
 }
 

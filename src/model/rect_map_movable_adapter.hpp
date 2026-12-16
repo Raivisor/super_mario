@@ -16,7 +16,7 @@ namespace sea {
 		public:
 			RectMapMovableAdapter(const Coord& top_left, const int width, const int height);
 			
-			void move_map_left() noexcept override;
-			void move_map_right() noexcept override;
+			void move_map_left(float step = MapMovable::MAP_STEP) noexcept override;
+			void move_map_right(float step = MapMovable::MAP_STEP) noexcept override;
 	};
 }

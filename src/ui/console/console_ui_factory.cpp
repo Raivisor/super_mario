@@ -10,6 +10,7 @@ void ConsoleUIFactory::clear_data() {
 	flying_enemies.clear();
 	jumping_enemies.clear();
 	moving_platforms.clear();
+	mushrooms.clear();
 	delete mario;
 	mario = nullptr;
 	boxes.clear();
@@ -37,6 +38,7 @@ void ConsoleUIFactory::create_enemy(
 	game->add_map_movable(enemy);
 	game->add_movable(enemy);
 	game->add_collisionable(enemy);
+	game->add_platform_rider(enemy);
 	game_map->add_obj(enemy);
 }
 
@@ -106,16 +108,6 @@ void ConsoleUIFactory::create_money(
 	game_map->add_obj(money);
 }
 
-void ConsoleUIFactory::create_ship(
-	const Coord& top_left, const int width, const int height
-) {
-	ConsoleShip* ship = new ConsoleShip(top_left, width, height);
-	ships.push_back(ship);
-	game->add_map_movable(ship);
-	game->add_static_obj(ship);
-	game_map->add_obj(ship);
-}
-
 void ConsoleUIFactory::create_moving_platform(
 	const Coord& top_left, const int width, const int height,
 	const float travel_distance, const float speed
@@ -128,6 +120,29 @@ void ConsoleUIFactory::create_moving_platform(
 	game->add_map_movable(platform);
 	game->add_static_obj(platform);
 	game_map->add_obj(platform);
+}
+
+void ConsoleUIFactory::create_mushroom(
+	const Coord& top_left, const int width, const int height
+) {
+	mushrooms.push_back(std::make_unique<ConsoleMushroom>(top_left, width, height, mushroom_rng));
+	ConsoleMushroom* mushroom = mushrooms.back().get();
+	game->add_map_movable(mushroom);
+	game->add_movable(mushroom);
+	game->add_collisionable(mushroom);
+	game->add_platform_rider(mushroom);
+	game->add_mushroom(mushroom);
+	game_map->add_obj(mushroom);
+}
+
+void ConsoleUIFactory::create_ship(
+	const Coord& top_left, const int width, const int height
+) {
+	ConsoleShip* ship = new ConsoleShip(top_left, width, height);
+	ships.push_back(ship);
+	game->add_map_movable(ship);
+	game->add_static_obj(ship);
+	game_map->add_obj(ship);
 }
 
 sea::GameMap* ConsoleUIFactory::get_game_map(const int height, const int width) {

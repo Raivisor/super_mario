@@ -5,7 +5,7 @@
 #include "rect_map_movable_adapter.hpp"
 
 namespace sea {
-	class BaseEnemy : public RectMapMovableAdapter, public Movable, public Collisionable {
+	class BaseEnemy : public RectMapMovableAdapter, public Movable, virtual public Collisionable {
 		protected:
 			BaseEnemy(const Coord& top_left, const int width, const int height);
 

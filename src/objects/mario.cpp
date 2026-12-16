@@ -1,11 +1,14 @@
 #include "mario.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 #include "map_movable.hpp"
 
 using sea::Mario;
 
 Mario::Mario(const Coord& top_left, const int width, const int height) 
-	: Movable(top_left, width, height, 0, 0) {}
+	: Movable(top_left, width, height, 0, 0), original_width(width), original_height(height) {}
 
 sea::Rect Mario::get_rect() const noexcept {
 	return {top_left, width, height};
@@ -13,6 +16,16 @@ sea::Rect Mario::get_rect() const noexcept {
 
 sea::Speed Mario::get_speed() const noexcept {
 	return {vspeed, hspeed};
+}
+
+float Mario::get_walk_step() const noexcept {
+	return MapMovable::MAP_STEP * mushroom_bonus.bonus_speed;
+}
+
+void Mario::jump() noexcept {
+	if (vspeed == 0) {
+		vspeed = JUMP_SPEED * mushroom_bonus.bonus_jump;
+	}
 }
 
 void Mario::move_map_left() noexcept {
@@ -42,6 +55,31 @@ void Mario::process_moving_platform(Collisionable* platform) noexcept {
 	on_platform = true;
 }
 
+void Mario::apply_mushroom_bonus(const MushroomBonus& bonus,
+	std::chrono::steady_clock::time_point now) noexcept {
+	mushroom_bonus = bonus;
+	mushroom_bonus_end = now + std::chrono::seconds{10};
+	mushroom_bonus_active = true;
+
+	if (bonus.poison) {
+		resize(original_width, original_height);
+	} else {
+		const int new_width = std::max(1, static_cast<int>(std::lround(original_width * bonus.bonus_scale)));
+		const int new_height = std::max(1, static_cast<int>(std::lround(original_height * bonus.bonus_scale)));
+		resize(new_width, new_height);
+	}
+}
+
+void Mario::update_mushroom_bonus(std::chrono::steady_clock::time_point now) noexcept {
+	if (!mushroom_bonus_active || now < mushroom_bonus_end) {
+		return;
+	}
+
+	mushroom_bonus = {};
+	mushroom_bonus_active = false;
+	resize(original_width, original_height);
+}
+
 void Mario::move_vertically() noexcept {
 	if (!on_platform || vspeed != 0) {
 		Movable::move_vertically();
@@ -68,4 +106,10 @@ void Mario::process_vertical_static_collision(Rect* obj) noexcept {
 		top_left.y -= vspeed;
 	}
 	vspeed = 0;
+}
+
+void Mario::resize(int new_width, int new_height) noexcept {
+	top_left.y += height - new_height;
+	width = new_width;
+	height = new_height;
 }
