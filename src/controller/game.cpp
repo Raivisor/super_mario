@@ -34,8 +34,8 @@ void Game::add_platform_rider(PlatformRider* rider) {
 	platform_riders.push_back(rider);
 }
 
-void Game::add_mushroom(Mushroom* mushroom) {
-	mushrooms.push_back(mushroom);
+void Game::add_collectable(Collectable* obj) {
+	collectable_objs.push_back(obj);
 }
 
 void Game::check_horizontally_static_collisions() noexcept {
@@ -103,14 +103,18 @@ void Game::check_moving_platform_collisions() noexcept {
 	}
 }
 
-void Game::check_mushroom_collision() noexcept {
+void Game::check_collectable_collision() noexcept {
 	if (!mario || !mario->is_active()) {
 		return;
 	}
 	const auto now = std::chrono::steady_clock::now();
-	for (Mushroom* mushroom: mushrooms) {
-		if (mushroom->is_active() && mushroom->has_collision(mario)) {
-			mario->apply_mushroom_bonus(mushroom->get_bonus(), now, static_objs);
+	for (Collectable* obj: collectable_objs) {
+		if (obj->is_active() && obj->has_collision(mario)) {
+			const Bonus bonus = obj->get_bonus();
+			mario->process_collectable_collision(bonus, now, static_objs);
+			score.apply_bonus(bonus);
+			obj->process_mario_collision(mario);
+			remove_collisionable(obj);
 		}
 	}
 }
@@ -119,6 +123,10 @@ void Game::update_mushroom_bonus() noexcept {
 	if (mario) {
 		mario->update_mushroom_bonus(std::chrono::steady_clock::now());
 	}
+}
+
+int Game::get_score() const noexcept {
+	return score.get_points();
 }
 
 void Game::finish() noexcept {
@@ -202,7 +210,7 @@ void Game::remove_objs() {
 	static_objs.clear();
 	moving_platforms.clear();
 	platform_riders.clear();
-	mushrooms.clear();
+	collectable_objs.clear();
 	remove_mario();
 }
 

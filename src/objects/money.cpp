@@ -2,10 +2,12 @@
 
 #include "map_movable.hpp"
 
+#include <optional>
+
 using sea::Money;
 
 Money::Money(const Coord& top_left, const int width, const int height) 
-	: RectMapMovableAdapter(top_left, width, height) {
+	: RectMapMovableAdapter(top_left, width, height), Collectable(Bonus{100, std::nullopt}) {
 	vspeed = 0;
 	hspeed = 0.2;
 }
@@ -33,7 +35,7 @@ void Money::process_horizontal_static_collision(Rect* obj) noexcept {
 	move_horizontally();
 }
 
-void Money::process_mario_collision(Collisionable* mario) noexcept {
+void Money::process_mario_collision(Collisionable*) noexcept {
 	kill();
 }
 

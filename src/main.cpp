@@ -94,7 +94,7 @@ int main() {
 		game.check_horizontally_static_collisions();
 		
 		game.move_objs_vertically();
-		game.check_mushroom_collision();
+		game.check_collectable_collision();
 		game.check_mario_collision();
 		game.check_vertically_static_collisions();
 		
@@ -123,7 +123,7 @@ int main() {
 		}
 		
 		// 4. Обновление изображения на экране
-		game_map->refresh();
+		game_map->refresh(game.get_score());
 		control_settings->set_cursor_start_position();
 		game_map->show();
 		std::this_thread::sleep_for(frame_delay);

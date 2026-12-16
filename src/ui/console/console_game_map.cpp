@@ -54,7 +54,7 @@ void ConsoleGameMap::clear() noexcept {
 	}
 }
 
-void ConsoleGameMap::refresh() noexcept {
+void ConsoleGameMap::refresh(int score) noexcept {
 	clear();
 	
 	for (ConsoleUIObject* obj: objs) {
@@ -75,6 +75,11 @@ void ConsoleGameMap::refresh() noexcept {
 				}
 			}
 		}
+	}
+	char score_text[32];
+	std::snprintf(score_text, sizeof(score_text), "Score: %d", score);
+	for (int x = 1; x < width && score_text[x - 1] != '\0'; ++x) {
+		map[0][x] = score_text[x - 1];
 	}
 }
 

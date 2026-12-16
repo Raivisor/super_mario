@@ -1,5 +1,6 @@
 #pragma once
 
+#include "collectable.hpp"
 #include "movable.hpp"
 #include "platform_rider.hpp"
 #include "rect.hpp"
@@ -7,7 +8,7 @@
 #include "speed.hpp"
 
 namespace sea {
-	class Money : public RectMapMovableAdapter, public Movable, public PlatformRider {
+	class Money : public RectMapMovableAdapter, public Movable, public PlatformRider, public Collectable {
 		public:
 			Money(const Coord& top_left, const int width, const int height);
 

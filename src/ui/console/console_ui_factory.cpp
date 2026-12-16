@@ -105,6 +105,7 @@ void ConsoleUIFactory::create_money(
 	game->add_movable(money);
 	game->add_collisionable(money);
 	game->add_platform_rider(money);
+	game->add_collectable(money);
 	game_map->add_obj(money);
 }
 
@@ -131,7 +132,7 @@ void ConsoleUIFactory::create_mushroom(
 	game->add_movable(mushroom);
 	game->add_collisionable(mushroom);
 	game->add_platform_rider(mushroom);
-	game->add_mushroom(mushroom);
+	game->add_collectable(mushroom);
 	game_map->add_obj(mushroom);
 }
 
